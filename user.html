@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin - Bookings (PIN Protected)</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+  th { background: #0057b7; color: white; }
+  caption { font-size: 1.5rem; margin-bottom: 1rem; }
+  #pinSection, #bookingSection { max-width: 400px; margin: auto; }
+  #bookingSection { display: none; }
+  input[type="password"] { width: 100%; padding: 0.5rem; font-size: 1rem; margin-bottom: 0.5rem; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; background: #0057b7; color: white; border: none; cursor: pointer; }
+  button:hover { background: #003f8a; }
+  p { text-align: center; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<div id="pinSection">
+  <h2>Enter Admin PIN</h2>
+  <input type="password" id="adminPin" placeholder="Enter PIN" />
+  <button id="submitPin">Submit</button>
+  <p id="errorMsg" style="color: red; display: none;">Incorrect PIN, try again.</p>
+</div>
+
+<div id="bookingSection">
+  <table>
+    <caption>All Coach Bookings</caption>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Pick-up</th>
+        <th>Drop-off</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Passengers</th>
+        <th>Coach Type</th>
+      </tr>
+    </thead>
+    <tbody id="bookingTableBody"></tbody>
+  </table>
+  <p><a href="index.html">Back to Booking Form</a></p>
+</div>
+
+<script>
+  const ADMIN_PIN = '6990'; // Set your desired PIN here
+
+  const pinSection = document.getElementById('pinSection');
+  const bookingSection = document.getElementById('bookingSection');
+  const errorMsg = document.getElementById('errorMsg');
+  const submitBtn = document.getElementById('submitPin');
+  const pinInput = document.getElementById('adminPin');
+  const tbody = document.getElementById('bookingTableBody');
+
+  submitBtn.addEventListener('click', () => {
+    const enteredPin = pinInput.value;
+    if (enteredPin === ADMIN_PIN) {
+      pinSection.style.display = 'none';
+      bookingSection.style.display = 'block';
+      loadBookings();
+    } else {
+      errorMsg.style.display = 'block';
+      pinInput.value = '';
+      pinInput.focus();
+    }
+  });
+
+  function loadBookings() {
+    const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+    if(bookings.length === 0){
+      tbody.innerHTML = '<tr><td colspan="7">No bookings found.</td></tr>';
+    } else {
+      tbody.innerHTML = '';
+      bookings.forEach(b => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.id}</td>
+          <td>${b.pickup}</td>
+          <td>${b.dropoff}</td>
+          <td>${b.date}</td>
+          <td>${b.time}</td>
+          <td>${b.passengers}</td>
+          <td>${b.coachType}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+</script>
+
+</body>
+</html>
